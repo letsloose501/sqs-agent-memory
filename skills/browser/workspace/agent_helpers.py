@@ -1026,13 +1026,18 @@ def embedded(where):
               f"return JSON.parse(s.tagName==='TEMPLATE'?s.innerHTML:s.textContent)}})()")
 
 
-def json_paths(obj, want, limit=15, keys_only=False, _path="", _out=None):
+def json_paths(obj, want, limit=15, keys_only=False, max_depth=400, _path="", _out=None, _depth=0):
     """Where something lives in a big JSON: paths to keys (and strings) containing `want`.
     For ytInitialData and internal API responses nested dozens of levels deep.
     keys_only=True searches key names only: on hh a string search for "vacancies" drowned
-    in footer links (23.09.2026). Lists and dicts show their size."""
+    in footer links (23.09.2026). Lists and dicts show their size.
+    Deeper than max_depth levels the branch is not searched and its path is reported with
+    "depth cap": one frame per level, 5000 nested levels raised RecursionError (01.12.2026)."""
     out = [] if _out is None else _out
     if len(out) >= limit:
+        return out
+    if _depth > max_depth and isinstance(obj, (dict, list)):
+        out.append(f"{_path} (depth cap {max_depth}: deeper levels not searched)")
         return out
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -1040,10 +1045,10 @@ def json_paths(obj, want, limit=15, keys_only=False, _path="", _out=None):
             if want.lower() in str(k).lower():
                 size = f" [{len(v)}]" if isinstance(v, (list, dict)) else ""
                 out.append(p + size)
-            json_paths(v, want, limit, keys_only, p, out)
+            json_paths(v, want, limit, keys_only, max_depth, p, out, _depth + 1)
     elif isinstance(obj, list):
         for i, v in enumerate(obj[:50]):
-            json_paths(v, want, limit, keys_only, f"{_path}[{i}]", out)
+            json_paths(v, want, limit, keys_only, max_depth, f"{_path}[{i}]", out, _depth + 1)
     elif not keys_only and isinstance(obj, str) and want.lower() in obj.lower():
         out.append(f"{_path} = {obj[:60]!r}")
     return out[:limit]

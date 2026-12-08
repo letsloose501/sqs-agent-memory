@@ -33,7 +33,7 @@ Everything is available in a script without an import: the harness loads
 | `replay(call, url=None, body=None)` | resend a request caught by `sniff` with its own method, headers and body; change URL or body |
 | `embedded_json()` | JSON baked into the page: JSON `<script>`/`<template>`, `window.ytInitialData`, `__INITIAL_STATE__` and the like, with sizes |
 | `embedded("window.X" or "css")` | gets that JSON |
-| `json_paths(obj, "word", keys_only=False)` | paths in a big JSON to keys (and strings) with the word; lists show their size |
+| `json_paths(obj, "word", keys_only=False, max_depth=400)` | paths in a big JSON to keys (and strings) with the word; lists show their size; a branch deeper than `max_depth` is reported as "depth cap", not searched |
 | `http_get(url, headers=None)` | request without the browser, from the harness |
 
 ## CAPTCHA handoff

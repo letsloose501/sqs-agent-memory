@@ -159,6 +159,14 @@ st = embedded("template#state")
 check("embedded: parsed the state", len(st["search"]["results"]) == 30, str(st)[:80])
 got = json_paths(st, "results", keys_only=True)
 check("json_paths keys_only: path and size", got == ["search.results [30]"], got)
+deep = {"hit": 1}
+for _ in range(5000):
+    deep = {"a": deep}
+try:
+    got = json_paths(deep, "hit", keys_only=True)
+    check("json_paths: 5000 levels stop at the depth cap and say so", any("depth cap" in g for g in got), got)
+except RecursionError as e:
+    check("json_paths: 5000 levels stop at the depth cap and say so", False, repr(e))
 
 try:
     act(find("Следующая страница")[0])
